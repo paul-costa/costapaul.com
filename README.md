@@ -2,7 +2,7 @@
 
 Paul Costa's personal page at [costapaul.com](https://costapaul.com): links to GitHub, the app store developer pages, LinkedIn and contact. The header links the public server flow and homeassistant flow; its burger menu lists the public projects (wedding.costa at [wedding.costapaul.com](https://wedding.costapaul.com), see `src/app/links.ts`) and the sign-in (Cloudflare Access), and after sign-in the private link groups (Tailscale, Links) and log out; the home page then shows the LLM activity on costaserver. Only Paul's email can sign in.
 
-Angular 22 with Angular Material (Material Symbols, Roboto). Since 28 Oct 2026 the site is served by Paul's home server costaserver (Caddy behind a Cloudflare Tunnel, DNS and TLS at Cloudflare); before that it was Firebase Hosting with Firebase Auth and Firestore, which are gone.
+Angular 22 with Angular Material (Material Symbols, the burger menu). The look is the costa design system (paul-costa/costa-design, web look, since 3 Dec 2026): Outfit at weight 300, warm brown neutrals with one sand accent, dark and light following the visitor's system. Its tokens are copied into `src/costa-tokens.css`; change them in costa-design and copy them again. Since 28 Oct 2026 the site is served by Paul's home server costaserver (Caddy behind a Cloudflare Tunnel, DNS and TLS at Cloudflare); before that it was Firebase Hosting with Firebase Auth and Firestore, which are gone.
 
 ## Develop
 
@@ -40,4 +40,4 @@ Sign-in is Cloudflare Access on `costapaul.com/private/*`: only Paul's email get
 
 ## Logos
 
-The brand logos in `public/logos/` come from the CC0 [logos](https://github.com/gilbarbara/logos) set; the GitHub mark is recolored white for the dark background. `tailscale.svg` redraws Tailscale's dot logo (light, for dark backgrounds). The favicon and touch icons are the paul-costa GitHub avatar.
+The brand logos in `public/logos/` come from the CC0 [logos](https://github.com/gilbarbara/logos) set; the GitHub mark is recolored light for the dark theme. `tailscale.svg` redraws Tailscale's dot logo (light). In the light theme both are inverted by CSS. The favicon and touch icons are the paul-costa GitHub avatar.

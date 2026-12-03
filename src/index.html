@@ -6,15 +6,25 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Paul Costa, developer in Graz. GitHub, apps, LinkedIn and contact.">
-  <meta name="theme-color" content="#0b0b0c">
-  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fff8f4" media="(prefers-color-scheme: light)">
+  <meta name="color-scheme" content="dark light">
+  <!-- costa: the page follows the visitor's system, dark first (set before the first paint) -->
+  <script>
+    (() => {
+      const light = matchMedia('(prefers-color-scheme: light)');
+      const apply = () => (document.documentElement.dataset.theme = light.matches ? 'light' : 'dark');
+      apply();
+      light.addEventListener('change', apply);
+    })();
+  </script>
   <!-- Same tile icon as the GitHub avatar of paul-costa -->
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
   <!-- Only the icons the app uses (icon_names must stay alphabetical); add new ones here -->
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0..1,0&icon_names=dashboard,dns,favorite,folder,home,local_atm,login,logout,mail,menu,monitoring,movie,north_east,open_in_new,rocket_launch,router,smart_toy,speed&display=block" rel="stylesheet">
 </head>

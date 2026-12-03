@@ -4,41 +4,42 @@
   min-height: 100dvh;
 }
 
+// One centred column with the costa page gutter (20px)
 .bar,
 main,
 footer {
   width: 100%;
-  max-width: 880px;
+  max-width: 920px;
   margin: 0 auto;
-  padding: 0 16px;
+  padding: 0 20px;
   box-sizing: border-box;
 }
 
+// Bars are opaque bg
 .bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 28px;
-  padding-bottom: 28px;
+  padding-top: 24px;
+  padding-bottom: 24px;
+  background: var(--bg);
 }
 
+// No logo: the name in Outfit at weight 300 (costa Iconography)
 .brand {
   flex-shrink: 0;
-  font: 500 17px/1 var(--mono);
+  font: var(--text-title-tab);
+  letter-spacing: 0.01em;
   color: var(--text);
 
-  .prompt {
-    color: var(--green);
+  .tld {
+    color: var(--text-faint);
   }
 }
 
 @media (max-width: 480px) {
-  .brand {
-    font-size: 15px;
-
-    .tld {
-      display: none;
-    }
+  .brand .tld {
+    display: none;
   }
 }
 
@@ -53,23 +54,26 @@ main {
 @media (max-width: 599px) {
   main {
     justify-content: flex-start;
-    padding-top: 20px;
+    padding-top: 12px;
   }
 }
 
 footer {
   display: flex;
   justify-content: space-between;
-  padding-top: 28px;
-  padding-bottom: 28px;
-  font: 400 12px/1 var(--mono);
-  color: var(--faint);
+  align-items: center;
+  padding-top: 24px;
+  padding-bottom: 24px;
+  font: var(--text-text-hint);
+  color: var(--text-faint);
 
   a {
-    transition: color 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch);
 
     &:hover {
-      color: var(--muted);
+      color: var(--text-dim);
     }
   }
 }

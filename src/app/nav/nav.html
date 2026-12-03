@@ -16,7 +16,7 @@
 </div>
 
 <mat-menu #burgerMenu="matMenu" xPosition="before" class="header-menu">
-  <div class="heading">Projekte</div>
+  <div class="heading">Projects</div>
   @for (project of projects; track project.label) {
     <a mat-menu-item [href]="project.url" target="_blank" rel="noopener"><mat-icon>{{ project.icon }}</mat-icon><span>{{ project.label }}</span></a>
   }

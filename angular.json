@@ -52,6 +52,7 @@
               }
             ],
             "styles": [
+              "src/costa-tokens.css",
               "src/styles.scss"
             ]
           },

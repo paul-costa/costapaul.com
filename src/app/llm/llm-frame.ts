@@ -1,11 +1,13 @@
 import { Component, ElementRef, OnInit, computed, inject, input, signal, viewChild } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
+import { Theme } from '../theme';
 
 /**
  * The LLM monitor on costaserver (llm-monitor.service, owned by the costaserver repo), reachable only
  * from devices in the tailnet. Contract: ?embed=1 is the compact card on a transparent background
  * with the details folding out inside it; the page posts {llmMonitorHeight} to its parent whenever
- * its content changes size.
+ * its content changes size. &look=costa&theme=dark|light draws it in the costa colours of this page (since
+ * 3 Dec 2026); a change of the system theme reloads the frame with the other theme.
  *
  * From https://costapaul.com, Chrome loads the tailnet address only after the visitor allowed
  * local network access for the site, and only eagerly: with loading="lazy" (Chrome 155) the iframe
@@ -33,9 +35,9 @@ const PROBE_TIMEOUT_MS = 6000;
   styles: `
     :host { display: block; }
     /* The monitor page declares no color-scheme (= light); a dark iframe would get an opaque white backdrop */
-    iframe { display: block; width: 100%; border: 0; border-radius: var(--radius-child); color-scheme: light; transition: height 0.2s ease; }
+    iframe { display: block; width: 100%; border: 0; border-radius: var(--radius-12); color-scheme: light; transition: height 0.2s ease; }
     iframe.waiting { opacity: 0; }
-    .hint { margin: 0; color: var(--muted); font-size: 14px; }
+    .hint { margin: 0; font: var(--text-text-sm); color: var(--text-dim); }
   `,
   host: { '(window:message)': 'resize($event)' },
 })
@@ -48,11 +50,14 @@ export class LlmFrame implements OnInit {
 
   private readonly frame = viewChild.required<ElementRef<HTMLIFrameElement>>('frame');
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly theme = inject(Theme);
 
   // The URL comes from /private/server.json behind Cloudflare Access, not from user input
   protected readonly src = computed(() => {
     const url = new URL(this.url());
     url.searchParams.set('embed', '1');
+    url.searchParams.set('look', 'costa');
+    url.searchParams.set('theme', this.theme.name());
     return this.sanitizer.bypassSecurityTrustResourceUrl(url.toString());
   });
 
