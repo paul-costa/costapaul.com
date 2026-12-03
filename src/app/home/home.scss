@@ -1,63 +1,26 @@
+// Cards in a grid, 16px apart (costa): the name card spans two by two, the link cards fill the rest
 .grid {
-  --gap: 12px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--gap);
+  gap: var(--space-16);
 }
 
 .hero {
-  --tint: #4ade80;
   grid-column: span 2;
   grid-row: span 2;
   justify-content: flex-end;
-  min-height: 284px;
-
-  .cmd {
-    font: 400 13px/1 var(--mono);
-    color: var(--faint);
-  }
+  min-height: 288px;
 
   h1 {
-    margin: 10px 0 4px;
-    font-size: clamp(24px, 3.6vw, 30px);
-    font-weight: 400;
-    line-height: 1.15;
-    letter-spacing: -0.01em;
-    color: #e4e4e7;
+    font: var(--text-title-page);
+    letter-spacing: 0.01em;
+    overflow-wrap: anywhere;
   }
 
   p {
-    margin: 0;
-    color: var(--muted);
-  }
-}
-
-.dots {
-  margin-left: 2px;
-  color: var(--green);
-
-  span {
-    opacity: 0.25;
-    animation: dot 1.6s ease-in-out infinite;
-
-    &:nth-child(2) {
-      animation-delay: 0.2s;
-    }
-
-    &:nth-child(3) {
-      animation-delay: 0.4s;
-    }
-  }
-}
-
-@keyframes dot {
-  30% {
-    opacity: 0.9;
-  }
-
-  60%,
-  100% {
-    opacity: 0.25;
+    margin: 6px 0 0;
+    font: var(--text-text-row);
+    color: var(--text-dim);
   }
 }
 
@@ -65,7 +28,7 @@
   grid-column: span 4;
   flex-direction: row;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-12);
   min-height: 0;
 
   .label {
@@ -78,57 +41,37 @@
   }
 }
 
-.soon {
-  cursor: default;
-}
-
-// Double gap before the LLM card, it is not one of the links
+// The LLM card is not one of the links: a section of its own (30px above, as a section heading would have)
 .llm {
-  margin-top: var(--gap);
+  margin-top: 14px;
   flex-direction: column;
   align-items: stretch;
 
   .llm-head {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--space-12);
 
     > mat-icon {
-      color: color-mix(in srgb, var(--tint) 70%, #fff);
+      color: var(--text-dim);
     }
   }
 
   .open {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    margin-left: auto;
-    font: 400 12px/1 var(--mono);
-    color: var(--faint);
-    transition: color 0.2s ease;
-
-    mat-icon {
-      width: 16px;
-      height: 16px;
-      font-size: 16px;
-    }
-
-    &:hover {
-      color: var(--text);
-    }
+    margin: -8px -12px -8px auto;
   }
 
   app-llm-frame {
-    margin-top: 12px;
+    margin-top: var(--space-12);
   }
 }
 
-// Below 1024px the link tiles become rows (logo, name, detail, arrow) beside the half-width name
-// card; below 600px everything stacks in one column
+// Below 1024px the link cards become rows (logo, name, detail, arrow) beside the half-width name card;
+// below 600px everything stacks in one column
 @media (max-width: 1023px) {
   .grid {
-    --gap: 10px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-14);
   }
 
   .hero {
@@ -144,9 +87,9 @@
   .tile:not(.hero, .wide) {
     flex-direction: row;
     align-items: center;
-    gap: 12px;
-    min-height: 0;
-    padding: 14px 16px;
+    gap: var(--space-12);
+    min-height: var(--touch);
+    padding: 14px 18px;
 
     .label {
       margin-top: 0;
@@ -154,10 +97,7 @@
     }
 
     .detail {
-      min-width: 0;
       margin-left: auto;
-      overflow: hidden;
-      text-overflow: ellipsis;
       white-space: nowrap;
     }
 
@@ -171,9 +111,15 @@
     }
   }
 
-  // no arrow: keep the detail in line with the rows that have one
-  .soon .detail {
-    margin-right: 30px;
+  // The detail gives way whole when the row runs short of room, never cut to an ellipsis (costa ListRows)
+  .tile:not(.hero, .wide) {
+    container-type: inline-size;
+  }
+
+  @container (max-width: 280px) {
+    .detail {
+      display: none;
+    }
   }
 }
 

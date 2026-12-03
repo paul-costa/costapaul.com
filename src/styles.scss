@@ -1,40 +1,47 @@
 @use '@angular/material' as mat;
 
+// The look is costa (paul-costa/costa-design, web look): its tokens come from costa-tokens.css, loaded before this
+// file. Every colour here is a token; the theme follows the visitor's system (index.html sets data-theme).
+
 html {
   color-scheme: dark;
 
+  // Material draws only the burger menu; its colours come from the costa tokens below
   @include mat.theme((
     color: (
-      primary: mat.$violet-palette,
-      theme-type: dark,
+      primary: mat.$orange-palette,
+      theme-type: color-scheme,
     ),
-    typography: Roboto,
+    typography: Outfit,
     density: 0,
   ));
 
   @include mat.menu-overrides((
-    container-color: #161618,
-    container-shape: 12px,
-    divider-color: rgba(255, 255, 255, 0.06),
-    item-label-text-color: #e4e4e7,
-    item-label-text-size: 14px,
-    item-icon-color: #a1a1aa,
-    item-hover-state-layer-color: rgba(255, 255, 255, 0.05),
+    container-color: var(--surface-3),
+    container-shape: 4px,
+    container-elevation-shadow: var(--shadow-notice),
+    divider-color: var(--line),
+    item-label-text-color: var(--text),
+    item-label-text-font: var(--font-sans),
+    item-label-text-size: 15px,
+    item-label-text-weight: 400,
+    item-icon-color: var(--text-dim),
+    item-hover-state-layer-color: color-mix(in srgb, var(--text) 8%, transparent),
+    item-focus-state-layer-color: color-mix(in srgb, var(--text) 8%, transparent),
+  ));
+
+  @include mat.divider-overrides((
+    color: var(--line),
   ));
 }
 
-:root {
-  --bg: #0b0b0c;
-  --tile: #141416;
-  --line: rgba(255, 255, 255, 0.07);
-  --tile-hover: #1f1f23;
-  --radius: 12px; // tiles, cards, menus
-  --radius-child: 6px; // buttons, links and frames inside them
-  --text: #f4f4f5;
-  --muted: #a1a1aa;
-  --faint: #71717a;
-  --green: #4ade80;
-  --mono: 'Roboto Mono', ui-monospace, Menlo, monospace;
+html[data-theme='light'] {
+  color-scheme: light;
+}
+
+html {
+  font-size: 16px;
+  overflow-x: clip;
 }
 
 body {
@@ -42,8 +49,18 @@ body {
   min-height: 100dvh;
   background: var(--bg);
   color: var(--text);
-  font: 400 16px/1.5 Roboto, system-ui, sans-serif;
+  font: var(--text-text-body);
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 300;
+  letter-spacing: 0.01em;
 }
 
 a {
@@ -51,33 +68,31 @@ a {
   text-decoration: none;
 }
 
-.material-symbols-outlined {
-  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
-  transition: font-variation-settings 0.25s ease;
+// Keyboard focus in the accent colour; a tap never leaves a ring
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
-// Bento tile: graphite with a faint wash of its --tint; links lift on hover and ripple on click
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+}
+
+// A card: surface, radius 18, 18px by 20px. A link card shows the state layer in its own colour (8 % on hover and
+// keyboard focus, 12 % pressed); depth is a step in tone, never a shadow or a lift.
 .tile {
-  --tint: #a1a1aa;
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
   min-height: 136px;
-  padding: 18px;
+  padding: 18px 20px;
   box-sizing: border-box;
-  border: 1px solid color-mix(in srgb, var(--tint) 13%, transparent);
-  border-radius: var(--radius);
-  background-color: color-mix(in srgb, var(--tint) 5%, var(--tile));
-  transition:
-    transform 0.2s ease,
-    border-color 0.2s ease,
-    background-color 0.2s ease,
-    box-shadow 0.2s ease;
+  border-radius: var(--radius-18);
+  background: var(--surface);
+  color: var(--text);
 
   > .mat-icon:first-child {
-    color: color-mix(in srgb, var(--tint) 70%, #fff);
+    color: var(--text-dim);
   }
 
   .logo {
@@ -89,86 +104,118 @@ a {
 
   .label {
     margin-top: auto;
-    font-weight: 500;
+    font: var(--text-text-row);
   }
 
   .detail {
-    font: 400 12px/1.5 var(--mono);
-    color: var(--faint);
+    font: var(--text-text-sm);
+    color: var(--text-dim);
   }
 
   .go {
     position: absolute;
     top: 16px;
     right: 16px;
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+    color: var(--text-faint);
+  }
+}
+
+a.tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+
+a.tile:active::after {
+  opacity: var(--state-press);
+}
+
+a.tile:focus-visible::after {
+  opacity: var(--state-hover);
+}
+
+@media (hover: hover) {
+  a.tile:hover::after {
+    opacity: var(--state-hover);
+  }
+}
+
+// The GitHub and Tailscale marks are drawn in one light tone: dark on the light ground
+[data-theme='light'] img:is([src$='github.svg'], [src$='tailscale.svg']) {
+  filter: invert(1);
+}
+
+// A text button: accent words, no ground, a pill-shaped state layer (costa Button, `.btn`)
+.text-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  color: var(--accent);
+  font: var(--text-control-label);
+
+  .mat-icon {
     width: 18px;
     height: 18px;
     font-size: 18px;
-    color: var(--faint);
-    transition:
-      transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
-      color 0.3s ease;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s;
+  }
+
+  &:active::after,
+  &:focus-visible::after {
+    opacity: var(--state-press);
+  }
+
+  @media (hover: hover) {
+    &:hover::after {
+      opacity: var(--state-hover);
+    }
   }
 }
 
-a.tile:hover,
-a.tile:focus-visible {
-  transform: translateY(-2px) scale(1.02);
-  border-color: color-mix(in srgb, var(--tint) 40%, transparent);
-  background-color: color-mix(in srgb, var(--tint) 12%, var(--tile-hover));
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
-
-  .go {
-    color: var(--muted);
-    transform: translate(2px, -2px);
-  }
-}
-
-a.tile:active {
-  transform: translateY(0) scale(0.99);
-  box-shadow: none;
-  transition-duration: 0.08s;
-}
-
-a.tile:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--tint) 60%, transparent);
-  outline-offset: 2px;
-}
-
-// The menu panel lives in the CDK overlay, outside every component
+// The menu panel lives in the CDK overlay, outside every component (costa Menu: surface-3, radius 4, 48px items)
 .header-menu.mat-mdc-menu-panel {
   min-width: 240px;
   margin-top: 8px; // gap below the burger button
-  border: 1px solid var(--line);
+
+  .mat-mdc-menu-item {
+    min-height: 48px;
+  }
 
   .heading {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 10px 16px 4px;
-    font: 500 11px/1.4 var(--mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--faint);
-  }
-
-  .note,
-  .user {
-    padding: 4px 16px 10px;
-    font-size: 13px;
-    color: var(--muted);
+    padding: 12px 16px 4px;
+    font: var(--text-text-xs);
+    color: var(--text-faint);
   }
 
   .user {
-    padding-top: 10px;
-    padding-bottom: 2px;
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--faint);
-  }
-
-  .mat-mdc-menu-item:hover .material-symbols-outlined {
-    font-variation-settings: 'FILL' 1, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    padding: 12px 16px 2px;
+    font: var(--text-text-xs);
+    color: var(--text-dim);
   }
 
   // the Google logo on "Sign in" sits in the menu item's icon slot (matMenuItemIcon), 24px wide like a mat-icon

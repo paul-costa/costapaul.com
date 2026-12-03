@@ -2,10 +2,10 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 
 /**
- * /private/router.json behind Cloudflare Access, written every 2 minutes on costaserver by router-card.timer
- * (scripts/server/router-card.py in the costaserver repo) from the UniFi Site Manager API. The router UI itself
- * cannot be framed (X-Frame-Options: SAMEORIGIN) and is reachable only at home, so the card shows numbers instead.
- * No throughput: the UniFi Express reports download/upload as 0 to the cloud, so latency carries the 24 h line.
+ * /private/router.json behind Cloudflare Access, written every 5 minutes on costaserver by router-card.timer
+ * (scripts/server/router-card.py in the costaserver repo), which measures from costaserver itself: pings to the
+ * internet and a sweep of the LAN, no router login. The router UI cannot be framed and is reachable only at home,
+ * so the card shows numbers and links the UI. No throughput: latency carries the 24 h line.
  */
 export interface RouterStatus {
   updated: string;
@@ -24,8 +24,8 @@ export interface RouterStatus {
 }
 
 const REFRESH_MS = 60_000;
-/** The timer writes every 2 minutes; older data means the collector or the API is stuck */
-const STALE_MS = 10 * 60_000;
+/** The timer writes every 5 minutes; older data means the collector is stuck */
+const STALE_MS = 15 * 60_000;
 const W = 300;
 const H = 40;
 
@@ -33,21 +33,21 @@ const H = 40;
   selector: 'app-router-card',
   imports: [MatIcon],
   template: `@if (status(); as s) {
-    <section class="tile wide router" style="--tint: #60a5fa">
+    <section class="router">
       <div class="head">
         <mat-icon>router</mat-icon>
-        <span class="label">{{ s.name }}</span>
+        <h2 class="label">{{ s.name }}</h2>
         <span class="links">
           @for (link of s.links; track link.url) {
-            <a [href]="link.url" target="_blank" rel="noopener">{{ link.label }}<mat-icon>north_east</mat-icon></a>
+            <a class="text-btn" [href]="link.url" target="_blank" rel="noopener">{{ link.label }}<mat-icon>north_east</mat-icon></a>
           }
         </span>
       </div>
-      <dl class="stats">
+      <dl class="figures">
         <div><dt>Wi-Fi</dt><dd>{{ s.clients.wifi ?? '–' }}</dd></div>
-        <div><dt>Wired</dt><dd>{{ s.clients.wired ?? '–' }}</dd></div>
-        <div><dt>Latency</dt><dd>{{ s.wan.latency ?? '–' }}<small> ms</small></dd></div>
-        <div [class.bad]="(s.wan.loss ?? 0) > 0"><dt>Loss</dt><dd>{{ s.wan.loss ?? '–' }}<small> %</small></dd></div>
+        <div><dt>wired</dt><dd>{{ s.clients.wired ?? '–' }}</dd></div>
+        <div><dt>latency</dt><dd>{{ s.wan.latency ?? '–' }}<small> ms</small></dd></div>
+        <div [class.bad]="(s.wan.loss ?? 0) > 0"><dt>loss</dt><dd>{{ s.wan.loss ?? '–' }}<small> %</small></dd></div>
         <div [class.bad]="s.wan.uptimePct != null && s.wan.uptimePct < 100"><dt>WAN uptime</dt><dd>{{ s.wan.uptimePct ?? '–' }}<small> %</small></dd></div>
       </dl>
       @if (spark(); as p) {
@@ -55,35 +55,33 @@ const H = 40;
           <path class="area" [attr.d]="p.area" />
           <path class="line" [attr.d]="p.line" />
         </svg>
-        <span class="caption">latency, last 24 h (peak {{ p.max }} ms){{ s.wan.isp ? ' · ' + s.wan.isp : '' }}</span>
+        <span class="caption">Latency over the last 24 hours, peak {{ p.max }} ms{{ s.wan.isp ? ' · ' + s.wan.isp : '' }}</span>
       }
-      <span class="updated" [class.stale]="stale()">updated {{ time(s.updated) }}{{ stale() ? ' – stale' : '' }}</span>
+      <span class="updated" [class.stale]="stale()">{{ stale() ? 'Not updated since' : 'Updated' }} {{ time(s.updated) }}</span>
     </section>
   }`,
   styles: `
     :host { display: contents; }
-    /* display: contents above makes the section itself the grid item, like the other tiles */
-    /* double gap like the LLM card: not one of the links */
-    .router { margin-top: var(--gap); grid-column: 1 / -1; flex-direction: column; align-items: stretch; gap: 14px; min-height: 0; }
-    .label { margin-top: 0; white-space: nowrap; }
-    .head { display: flex; align-items: center; gap: 12px; }
-    .head > mat-icon { color: color-mix(in srgb, var(--tint) 70%, #fff); }
-    .links { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px; margin-left: auto; }
-    .links a { display: inline-flex; align-items: center; gap: 4px; font: 400 12px/1 var(--mono); color: var(--faint); transition: color 0.2s ease; }
-    .links a:hover { color: var(--text); }
-    .links mat-icon { width: 16px; height: 16px; font-size: 16px; }
-    .stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 0; }
-    dt { font: 400 11px/1 var(--mono); color: var(--faint); text-transform: lowercase; }
-    dd { margin: 6px 0 0; font-size: 20px; color: var(--text); font-variant-numeric: tabular-nums; }
-    small { font-size: 12px; color: var(--muted); }
-    .bad dd { color: #f87171; }
+    /* display: contents above makes the section itself the grid item; a card (surface, radius 18) of its own section */
+    .router { grid-column: 1 / -1; margin-top: 14px; display: flex; flex-direction: column; gap: var(--space-16); padding: 18px 20px; border-radius: var(--radius-18); background: var(--surface); }
+    .head { display: flex; align-items: center; gap: var(--space-12); }
+    .head > mat-icon { color: var(--text-dim); }
+    .label { font: var(--text-text-row); white-space: nowrap; }
+    .links { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; margin: -8px -12px -8px auto; }
+    /* Figures in title-figure, their labels under them in text-micro, lowercase (costa Stats) */
+    .figures { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-12); margin: 0; }
+    .figures > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+    dt { font: var(--text-text-micro); color: var(--text-dim); }
+    dd { margin: 0; font: var(--text-title-figure); letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
+    small { font: var(--text-text-sm); color: var(--text-dim); }
+    .bad dd { color: var(--danger); }
     .spark { display: block; width: 100%; height: 40px; }
-    .area { fill: color-mix(in srgb, var(--tint) 14%, transparent); }
-    .line { fill: none; stroke: var(--tint); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-    .caption, .updated { font: 400 11px/1 var(--mono); color: var(--faint); }
-    .caption { margin-top: -8px; }
-    .updated.stale { color: #f87171; }
-    @media (max-width: 599px) { .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .area { fill: color-mix(in srgb, var(--accent) 16%, transparent); }
+    .line { fill: none; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+    .caption, .updated { font: var(--text-text-hint); color: var(--text-faint); }
+    .caption { margin-top: -10px; }
+    .updated.stale { color: var(--danger); }
+    @media (max-width: 599px) { .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--space-16); } }
   `,
 })
 export class RouterCard {

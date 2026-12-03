@@ -4,7 +4,7 @@
   align-items: center;
   gap: 12px;
   min-width: 0;
-  margin-left: 28px;
+  margin-left: 24px;
 }
 
 .infra {
@@ -12,17 +12,18 @@
   gap: 4px;
 }
 
+// The flow links: text-dim words with their symbol and a pill-shaped state layer
 .link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 12px;
-  border-radius: var(--radius-child);
-  font: 400 14px/1 var(--mono);
-  color: var(--muted);
-  transition:
-    color 0.2s ease,
-    background-color 0.2s ease;
+  min-height: var(--touch);
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  font: var(--text-text-sm);
+  color: var(--text-dim);
 
   mat-icon {
     width: 22px;
@@ -30,67 +31,84 @@
     font-size: 22px;
   }
 
-  &:hover {
-    color: var(--text);
-    background: rgba(255, 255, 255, 0.04);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s;
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--green);
-    outline-offset: 2px;
+  &:active::after,
+  &:focus-visible::after {
+    opacity: var(--state-press);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--text);
+    }
+
+    &:hover::after {
+      opacity: var(--state-hover);
+    }
   }
 }
 
 .account {
   display: flex;
   align-items: center;
-  gap: 8px;
   margin-left: auto;
 }
 
+// costa IconButton: a 40px circle, the symbol in on-surface-variant, a round state layer
 .icon-btn {
+  position: relative;
   display: inline-grid;
   place-items: center;
   box-sizing: border-box;
   width: 40px;
   height: 40px;
   padding: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-child);
-  background: var(--tile);
-  color: var(--muted);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--on-surface-variant);
   cursor: pointer;
-  transition:
-    color 0.2s ease,
-    border-color 0.2s ease,
-    background-color 0.2s ease;
-
-  img {
-    display: block;
-    width: 20px;
-    height: 20px;
-  }
 
   mat-icon {
-    width: 20px;
-    height: 20px;
-    font-size: 20px;
+    width: 24px;
+    height: 24px;
+    font-size: 24px;
   }
 
-  &:hover,
-  &[aria-expanded='true'] {
-    color: var(--text);
-    border-color: rgba(255, 255, 255, 0.16);
-    background: var(--tile-hover);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s;
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--green);
-    outline-offset: 2px;
+  &:active::after,
+  &:focus-visible::after,
+  &[aria-expanded='true']::after {
+    opacity: var(--state-press);
+  }
+
+  @media (hover: hover) {
+    &:hover::after {
+      opacity: var(--state-hover);
+    }
   }
 }
 
-// Short labels ("server", "homeassistant") below 1024px, icons only on phones
+// Short labels ("server", "homeassistant") below 1024px, symbols only on phones
 @media (max-width: 1023px) {
   .suffix {
     display: none;
@@ -100,23 +118,16 @@
 @media (max-width: 640px) {
   :host {
     margin-left: 8px;
-    gap: 8px;
+    gap: 4px;
   }
 
   .link {
-    padding: 8px;
+    width: var(--touch);
+    padding: 0;
+    justify-content: center;
 
     span {
       display: none;
     }
-  }
-
-  .account {
-    gap: 4px;
-  }
-
-  .icon-btn {
-    width: 36px;
-    height: 36px;
   }
 }
